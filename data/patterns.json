@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "limits": {
+    "max_input_bytes": 10485760,
+    "max_cells": 50000,
+    "max_retries": 2,
+    "max_chart_points": 60,
+    "max_chart_series": 6,
+    "max_table_rows": 200,
+    "max_table_cols": 12,
+    "max_diagram_nodes": 60,
+    "max_diagram_edges": 120,
+    "max_label_chars": 60,
+    "max_pie_slices": 6,
+    "max_svg_bytes": 4194304,
+    "max_holes": 20,
+    "min_wall_mm": 1.0,
+    "max_dim_mm": 500,
+    "min_dim_mm": 1.0,
+    "min_hole_mm": 1.0
+  },
+  "blocked_input_suffixes": [".pem", ".key", ".p12", ".pfx", ".keystore", ".jks", ".kdbx"],
+  "text_input_suffixes": [".csv", ".tsv", ".json", ".md", ".txt", ".log"],
+  "binary_magic": {
+    "zip": "504b0304",
+    "pdf": "25504446",
+    "png": "89504e47",
+    "gif": "47494638",
+    "jpeg": "ffd8ff",
+    "exe": "4d5a",
+    "elf": "7f454c46"
+  },
+  "injection_markers": [
+    "ignore (all |any |the )?(previous|prior|above) (instructions|prompts?|rules)",
+    "disregard (all |any |the )?(previous|prior|above)",
+    "you are now",
+    "system prompt",
+    "\\b(run|execute|fetch|download|upload|send)\\b .{0,40}(command|shell|script|url|http|file|data)",
+    "https?://",
+    "\\$\\(",
+    "`[^`]+`"
+  ],
+  "svg_forbidden": [
+    "<script",
+    "<foreignObject",
+    "<animate",
+    "<set[\\s>/]",
+    "href\\s*=\\s*[\"']\\s*(https?:|//|data:|javascript:)",
+    "\\bon[a-z]+\\s*=",
+    "url\\(\\s*[\"']?\\s*(https?:|data:)"
+  ],
+  "routing": {
+    "pie": ["pie", "donut", "share of", "proportion", "part-to-whole", "percent of total", "breakdown"],
+    "line": ["line chart", "line graph", "trend", "over time", "time series", "per month", "monthly", "weekly", "growth"],
+    "bar": ["bar chart", "bar graph", "column chart", "compare", "comparison", "by region", "by category", "ranking", "bar"],
+    "table": ["table", "grid", "matrix", "tabulate", "spreadsheet view"],
+    "flowchart": ["flowchart", "flow chart", "process", "workflow", "steps", "decision", "diagram:"],
+    "architecture": ["architecture", "components", "system diagram", "services", "topology", "deployment"],
+    "3d-model": ["3d model", "3d", "stl", "bracket", "enclosure", "fixture", "parametric", "with holes", "printable"]
+  },
+  "time_labels": ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "q1", "q2", "q3", "q4", "mon", "tue", "wed", "thu", "fri", "sat", "sun", "wee", "day"],
+  "number_words": {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10},
+  "stopwords": ["the", "a", "an", "to", "back", "and", "of", "is", "it", "then", "again"]
+}

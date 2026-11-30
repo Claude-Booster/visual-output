@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+visual-output-artifacts/
+.githooks/.blocked

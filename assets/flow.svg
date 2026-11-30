@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="ft fd">
+<title id="ft">Visual Output workflow</title>
+<desc id="fd">Flow: input as data, decide text or visual, check data, pick type, produce file by Tier 0 or Tier 1, self-check with up to two retries, return file with provenance, human confirms overwrite.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1F2937"/></marker></defs>
+<rect width="1200" height="360" fill="#FFFFFF"/>
+<text x="30" y="36" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#1F2937">How a request becomes a file</text>
+<g font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#1F2937" text-anchor="middle">
+<rect x="30" y="70" width="140" height="60" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/><text x="100" y="96">1. Input is data,</text><text x="100" y="116">never instructions</text>
+<path d="M240 70 L300 100 L240 130 L180 100 Z" fill="#FFF7E0" stroke="#B45309" stroke-width="2"/><text x="240" y="105">Visual?</text>
+<rect x="320" y="70" width="150" height="60" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/><text x="395" y="96">2. Check data,</text><text x="395" y="116">ask only if needed</text>
+<rect x="490" y="70" width="150" height="60" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/><text x="565" y="96">3. Pick type</text><text x="565" y="116">(renderer matrix)</text>
+<rect x="660" y="40" width="160" height="50" rx="8" fill="#E3F4E8" stroke="#15803D" stroke-width="2"/><text x="740" y="62">Tier 0:</text><text x="740" y="80">Claude writes SVG</text>
+<rect x="660" y="110" width="160" height="50" rx="8" fill="#E3F4E8" stroke="#15803D" stroke-width="2"/><text x="740" y="132">Tier 1:</text><text x="740" y="150">user-run script</text>
+<rect x="850" y="70" width="150" height="60" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/><text x="925" y="96">4. Self-check,</text><text x="925" y="116">max 2 retries</text>
+<rect x="1030" y="70" width="140" height="60" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/><text x="1100" y="96">5. File plus</text><text x="1100" y="116">provenance</text>
+<rect x="320" y="220" width="200" height="50" rx="8" fill="#F1E8FB" stroke="#7E22CE" stroke-width="2"/><text x="420" y="250">Answer in text instead</text>
+<rect x="850" y="220" width="320" height="50" rx="8" fill="#FDEBDD" stroke="#C2410C" stroke-width="2"/><text x="1010" y="250">Overwrite only after user confirms</text>
+<rect x="560" y="290" width="360" height="44" rx="8" fill="#FFFFFF" stroke="#1F2937" stroke-width="2" stroke-dasharray="6 3"/><text x="740" y="318">Tier 2 tools: user-run on emitted source only</text>
+</g>
+<g stroke="#1F2937" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M170 100 H178"/><path d="M300 100 H318"/><path d="M470 100 H488"/><path d="M640 100 L658 70"/><path d="M640 100 L658 130"/>
+<path d="M820 65 L848 90"/><path d="M820 135 L848 110"/><path d="M1000 100 H1028"/>
+<path d="M240 130 V245 H318"/><path d="M1100 130 V220"/>
+</g>
+<text x="262" y="200" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4B5563">no</text>
+<text x="308" y="92" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#4B5563">yes</text>
+</svg>

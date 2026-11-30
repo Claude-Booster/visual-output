@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="529" viewBox="0 0 1040 529" role="img" aria-label="Before and after: Example 2: paragraph to flowchart">
+<rect width="1040" height="529" fill="#FFFFFF"/>
+<text x="20" y="36" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" fill="#1F2937" text-anchor="start">Example 2: paragraph to flowchart</text>
+<text x="20" y="76" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#4B5563" text-anchor="start">BEFORE: input as given</text>
+<text x="440" y="76" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="bold" fill="#4B5563" text-anchor="start">AFTER: file written by the bundled renderer</text>
+<rect x="20" y="90" width="390" height="379" rx="6" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text x="34" y="116" font-family="Consolas, Menlo, monospace" font-size="12" fill="#1F2937">user submits form, service validates, on</text>
+<text x="34" y="136" font-family="Consolas, Menlo, monospace" font-size="12" fill="#1F2937">error returns to form, on success writes to</text>
+<text x="34" y="156" font-family="Consolas, Menlo, monospace" font-size="12" fill="#1F2937">db</text>
+<path d="M414 299 h18" stroke="#1F2937" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" x="440" y="90" width="281" height="379" viewBox="0 0 281 379" role="img" aria-labelledby="vo-t vo-d" data-vo-type="flowchart" data-vo-nodes="3" data-vo-edges="3">
+<title id="vo-t">Form submission flow</title>
+<desc id="vo-d">flowchart with 3 nodes and 3 edges.</desc>
+<rect class="vo-bg" x="0" y="0" width="281" height="379" fill="#FFFFFF"/>
+<defs><marker id="vo-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1F2937"/></marker></defs>
+<text class="vo-title" x="30" y="34" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#1F2937" text-anchor="start">Form submission flow</text>
+<path class="vo-edge" d="M151.58 114 L151.58 173.94" fill="none" stroke="#1F2937" stroke-width="1.6" marker-end="url(#vo-arrow)"/>
+<path class="vo-edge" d="M129.58 173.94 L129.58 114" fill="none" stroke="#1F2937" stroke-width="1.6" marker-end="url(#vo-arrow)"/>
+<path class="vo-edge" d="M140.58 249.2 L140.58 305.2" fill="none" stroke="#1F2937" stroke-width="1.6" marker-end="url(#vo-arrow)"/>
+<g class="vo-node" data-box="66.86,70,147.44,44"><title>User submits form</title>
+<rect x="66.86" y="70" width="147.44" height="44" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="1.6"/>
+<text x="140.58" y="96" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1F2937" text-anchor="middle">User submits form</text>
+</g>
+<g class="vo-node" data-box="30,170,221.16,79.2"><title>Service validates</title>
+<path d="M140.58 170 L251.16 209.6 L140.58 249.2 L30 209.6 Z" fill="#FFF7E0" stroke="#B45309" stroke-width="1.6"/>
+<text x="140.58" y="213.6" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1F2937" text-anchor="middle">Service validates</text>
+</g>
+<g class="vo-node" data-box="85.58,305.2,110,44"><title>Writes to db</title>
+<rect x="85.58" y="305.2" width="110" height="44" rx="8" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="1.6"/>
+<text x="140.58" y="331.2" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="normal" fill="#1F2937" text-anchor="middle">Writes to db</text>
+</g>
+<g class="vo-edge-label"><rect x="108.63" y="146.96" width="41.9" height="16" fill="#FFFFFF" fill-opacity="0.9"/><text x="129.58" y="158.96" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">error</text>
+</g>
+<g class="vo-edge-label"><rect x="113.25" y="268.2" width="54.66" height="16" fill="#FFFFFF" fill-opacity="0.9"/><text x="140.58" y="280.2" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="normal" fill="#1F2937" text-anchor="middle">success</text>
+</g>
+</svg>
+
+</svg>

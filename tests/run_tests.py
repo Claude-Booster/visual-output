@@ -143,7 +143,10 @@ class TestSkillFolder(unittest.TestCase):
         self.assertIn("Copyright (c) 2026 ACME contributors", lic)
         self.assertNotIn("Apache", lic)
         with open(os.path.join(ROOT, ".gitattributes"), encoding="utf-8") as fh:
-            self.assertEqual(fh.read().strip(), "* text=auto eol=lf")
+            lines = [x for x in fh.read().splitlines() if x.strip()]
+        self.assertEqual(lines[0], "* text=auto eol=lf")
+        for x in lines[1:]:
+            self.assertRegex(x, r"^(\.githooks/|\.github/|\.gitignore|CLAUDE\.md) export-ignore$")
         with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as fh:
             readme = fh.read()
         self.assertIn("MIT", readme)

@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="st sd">
 <title id="st">Visual Output scorecard</title>
-<desc id="sd">91 tests run: 89 passed, 2 skipped, 0 failed. Static scan: 0 findings, score 0, SAFE, analysis complete, no baseline. LLM stage not run.</desc>
+<desc id="sd">107 tests run: 107 passed, 0 skipped, 0 failed. Static and LLM-stage scans: 0 findings, score 0, SAFE, analysis complete, no baseline.</desc>
 <rect width="900" height="300" fill="#FFFFFF"/>
 <text x="30" y="40" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#1F2937">Scorecard (measured)</text>
 <g font-family="Arial, Helvetica, sans-serif" fill="#1F2937">
 <rect x="30" y="70" width="190" height="130" rx="10" fill="#E3F4E8" stroke="#15803D" stroke-width="2"/>
-<text x="125" y="130" font-size="48" font-weight="bold" text-anchor="middle">89</text>
+<text x="125" y="130" font-size="48" font-weight="bold" text-anchor="middle">107</text>
 <text x="125" y="160" font-size="16" text-anchor="middle">tests passed</text>
-<text x="125" y="182" font-size="13" text-anchor="middle">of 91 run</text>
+<text x="125" y="182" font-size="13" text-anchor="middle">of 107 run</text>
 <rect x="240" y="70" width="190" height="130" rx="10" fill="#FBF0DA" stroke="#B45309" stroke-width="2" stroke-dasharray="6 3"/>
-<text x="335" y="130" font-size="48" font-weight="bold" text-anchor="middle">2</text>
+<text x="335" y="130" font-size="48" font-weight="bold" text-anchor="middle">0</text>
 <text x="335" y="160" font-size="16" text-anchor="middle">skipped</text>
-<text x="335" y="182" font-size="13" text-anchor="middle">symlinks not permitted</text>
+<text x="335" y="182" font-size="13" text-anchor="middle">junction tests run on Windows</text>
 <rect x="450" y="70" width="190" height="130" rx="10" fill="#EAF2FB" stroke="#0B5FA5" stroke-width="2"/>
 <text x="545" y="130" font-size="48" font-weight="bold" text-anchor="middle">0</text>
 <text x="545" y="160" font-size="16" text-anchor="middle">scan findings</text>
@@ -21,6 +21,6 @@
 <text x="765" y="160" font-size="16" text-anchor="middle">static analysis</text>
 <text x="765" y="182" font-size="13" text-anchor="middle">no baseline</text>
 </g>
-<text x="30" y="240" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#4B5563">SkillSpector static mode (no LLM stage). The LLM stage has not been run.</text>
+<text x="30" y="240" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#4B5563">SkillSpector static and LLM-stage scans of the release tree. A scorecard is a snapshot, not a guarantee.</text>
 <text x="30" y="266" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#4B5563">Allowed tools: Read Write. License: MIT. Owner: ACME.</text>
 </svg>

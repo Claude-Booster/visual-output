@@ -33,14 +33,22 @@ def parse_request(text, patterns):
     m = re.search(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(mm|cm)?\s*[x\u00d7*]\s*(\d+(?:\.\d+)?)\s*(mm|cm)?\s*[x\u00d7*]\s*(\d+(?:\.\d+)?)\s*(mm|cm)?", low)
     if not m:
         raise ModelError("give length x width x height, for example 40x20x10 mm; no size is assumed")
-    unit = 10.0 if "cm" in (m.group(2), m.group(4), m.group(6)) else 1.0
-    length, width, height = (_num(m.group(i)) * unit for i in (1, 3, 5))
+    units = (m.group(2), m.group(4), m.group(6))
+    if "cm" not in units:
+        factors = (1.0, 1.0, 1.0)
+    elif units[0] is None and units[1] is None:
+        factors = (10.0, 10.0, 10.0)  # "4 x 2 x 1 cm": one trailing unit covers all three
+    elif None not in units:
+        factors = tuple(10.0 if u == "cm" else 1.0 for u in units)  # each dimension has its own unit
+    else:
+        raise ModelError("mixed units: write a unit after every dimension, for example 40 mm x 2 cm x 10 mm")
+    length, width, height = (_num(m.group(i)) * f for i, f in zip((1, 3, 5), factors))
     for v in (length, width, height):
         if not (lim["min_dim_mm"] <= v <= lim["max_dim_mm"]):
             raise ModelError("each dimension must be between %g and %d mm" % (lim["min_dim_mm"], lim["max_dim_mm"]))
     rest = low[: m.start()] + " " + low[m.end():]
     count, dia = 0, 0.0
-    hm = re.search(r"\b(\d+|%s)\s*x?\s*(\d+(?:\.\d+)?)\s*(mm|cm)?\s*(?:diameter\s*)?holes?" % "|".join(words), rest)
+    hm = re.search(r"(?<![\w.])(\d+|%s)(?:\s+|\s*x\s*)(\d+(?:\.\d+)?)\s*(mm|cm)?\s*(?:diameter\s*)?holes?" % "|".join(words), rest)
     if not hm and "hole" in rest:
         raise ModelError("could not read the hole count and diameter; write for example: two 4 mm holes")
     if hm:

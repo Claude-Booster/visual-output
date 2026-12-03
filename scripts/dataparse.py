@@ -5,6 +5,9 @@ import math
 import re
 
 
+_SURROGATES = re.compile("[\ud800-\udfff]")  # lone surrogates (from JSON escapes) cannot be encoded
+
+
 class DataError(Exception):
     """Unparseable or unusable data. The message names the problem; nothing is invented."""
 
@@ -84,6 +87,14 @@ def _json_table(text):
     raise DataError("JSON shape not supported: use a list of objects, a dict of lists, or labels plus series")
 
 
+def _is_separator(line, second_line):
+    """A Markdown table separator row. Directly under the header any dash-and-colon cells count;
+    elsewhere only cells of three or more dashes do, so a data row of '-' cells is kept."""
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    cell = r"^:?-+:?$" if second_line else r"^:?-{3,}:?$"
+    return bool(cells) and all(re.match(cell, c) for c in cells)
+
+
 def _delimited(text):
     lines = [ln for ln in text.splitlines() if ln.strip()]
     if not lines:
@@ -109,7 +120,7 @@ def _delimited(text):
     else:
         raise DataError("could not detect a delimiter (comma, tab, semicolon or pipe) in the first row")
     if delim == "|":
-        body = [ln for ln in lines if not re.match(r"^\s*\|?[\s:|\-]+\|?\s*$", ln) or not re.search(r"-", ln)]
+        body = [ln for i, ln in enumerate(lines) if not _is_separator(ln, i == 1)]
         rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in body]
     else:
         try:
@@ -126,6 +137,8 @@ def parse_text(text, max_cells=50000):
     stripped = text.strip()
     if stripped[0] in "[{":
         header, rows = _json_table(stripped)
+        header = [_SURROGATES.sub("", str(h)) for h in header]
+        rows = [[_SURROGATES.sub("", c) for c in r] for r in rows]
     else:
         allrows = _delimited(text)
         header, rows = allrows[0], allrows[1:]

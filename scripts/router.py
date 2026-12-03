@@ -29,6 +29,20 @@ import validate_artifact
 
 PRIORITY = ["3d-model", "architecture", "flowchart", "pie", "line", "table", "bar"]
 SCALES = [1.0, 1.25, 1.5, 1.75]
+FULL_TIME_WORDS = {"january", "february", "march", "april", "june", "july", "august", "september", "sept", "october",
+                   "november", "december", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+                   "week", "weeks", "day", "days"}
+
+
+def _is_time_label(label, time_labels):
+    """True for a month/day/quarter/year style label; whole leading word only (Dayton is not a day)."""
+    if re.match(r"^(19|20)\d\d([-/]\d\d)?", label):
+        return True
+    m = re.match(r"[a-z]+\d*", label)
+    if not m:
+        return False
+    tok = m.group(0)
+    return tok in time_labels or tok.rstrip("0123456789") in FULL_TIME_WORDS
 
 
 def classify(intent, text, fmt, override, pats):
@@ -57,8 +71,7 @@ def classify(intent, text, fmt, override, pats):
         try:
             label_i, _ = table.chart_columns()
             labels = [r[label_i].strip().lower() for r in table.rows]
-            temporal = all(l[:3] in pats["time_labels"] or re.match(r"^(19|20)\d\d([-/]\d\d)?", l) or l[:2] in pats["time_labels"]
-                           for l in labels)
+            temporal = all(_is_time_label(l, pats["time_labels"]) for l in labels)
             scores["line"] += 2 if temporal else 0
             scores["bar"] += 1
         except dataparse.DataError:
@@ -94,6 +107,8 @@ def run(intent, text, data_path, fmt, out, vtype, title, overwrite, pats=None):
     started = time.time()
     warnings, retries, fallback = [], 0, False
     result = {"status": "ok", "artifact_path": None, "visual_type": None, "renderer": None, "provenance": "", "warnings": warnings}
+    intent = re.sub("[\ud800-\udfff]", "", intent)
+    text = re.sub("[\ud800-\udfff]", "", text)
     try:
         if data_path:
             body, w, nbytes = safe_io.read_input(data_path, pats)
@@ -118,6 +133,9 @@ def run(intent, text, data_path, fmt, out, vtype, title, overwrite, pats=None):
         out = out or ("visual-output-artifacts/" + kind + ".svg")
         if kind == "3d-model":
             out = os.path.splitext(out)[0] + ".stl"
+        elif not out.lower().endswith(".svg") and out.lower().endswith(safe_io.OUT_SUFFIXES):
+            out = os.path.splitext(out)[0] + ".svg"
+            warnings.append("output suffix changed to .svg")
         sib = [".scad", "_preview.svg", "_provenance.txt"] if kind == "3d-model" else [".md", "_provenance.txt"]
         out, renamed = (out, False) if overwrite else _unique(out, sib)
         if renamed:
@@ -172,7 +190,8 @@ def run(intent, text, data_path, fmt, out, vtype, title, overwrite, pats=None):
                     check = validate_artifact.validate_svg(svg, pats)
                     if check["ok"]:
                         break
-                    retries += 1
+                    if attempt < lim["max_retries"]:
+                        retries += 1
                 if not check["ok"]:
                     fallback = True
                     warnings.append("render failed validation (%s); wrote a Markdown table instead" % "; ".join(check["issues"][:2]))
@@ -188,6 +207,8 @@ def run(intent, text, data_path, fmt, out, vtype, title, overwrite, pats=None):
         safe_io.write_group(files, overwrite, pats)
         if kind != "3d-model" and renderer != "markdown-fallback":
             result["validation"] = validate_artifact.validate_file(out, pats)
+            if not result["validation"]["ok"]:
+                result["status"] = "warning"
         result["log"] = {"ts": int(started), "visual_type": kind, "renderer": renderer, "input_bytes": nbytes,
                          "output_bytes": os.path.getsize(artifact), "format": os.path.splitext(artifact)[1][1:],
                          "retries": retries, "fallback_used": fallback, "warnings": len(warnings),

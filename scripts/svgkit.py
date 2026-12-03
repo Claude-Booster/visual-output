@@ -12,7 +12,7 @@ FONT = "Arial, Helvetica, sans-serif"
 MARKERS = ["circle", "square", "diamond", "triangle", "circle", "square"]
 DASHES = ["", "6 3", "2 3", "8 3 2 3", "", "6 3"]
 
-_HIDDEN = "[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]"
+_HIDDEN = "[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ud800-\udfff\ufffe\uffff]"
 
 
 def strip_text(text, maxlen=60):
@@ -26,7 +26,7 @@ def strip_text(text, maxlen=60):
 
 def clean(text, maxlen=60):
     """strip_text plus XML escaping."""
-    return escape(strip_text(text, maxlen), {'"': "&quot;"})
+    return escape(strip_text(text, maxlen), {'"': "&quot;", "'": "&#39;"})
 
 
 def fmt(value):

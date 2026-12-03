@@ -8,6 +8,7 @@ import re
 import struct
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 
 import safe_io
 import svgkit
@@ -172,6 +173,19 @@ def validate_png(data):
     issues = []
     if not data.rstrip(b"\x00").endswith(b"IEND\xaeB`\x82") or not (0 < w <= 20000 and 0 < h <= 20000):
         issues.append("PNG incomplete or invalid size")
+    pos, bad_crc = 8, False
+    while pos + 12 <= len(data):
+        (length,) = struct.unpack(">I", data[pos:pos + 4])
+        end = pos + 8 + length
+        if end + 4 > len(data):
+            break
+        (crc,) = struct.unpack(">I", data[end:end + 4])
+        if zlib.crc32(data[pos + 4:end]) & 0xFFFFFFFF != crc:
+            bad_crc = True
+            break
+        pos = end + 4
+    if bad_crc:
+        issues.append("PNG chunk checksum mismatch")
     return _result(issues, {"width": w, "height": h})
 
 
@@ -187,14 +201,16 @@ def validate_pdf(data):
 def validate_file(path, patterns=None):
     pats = patterns or safe_io.load_patterns()
     safe_io.check_relative(path)
+    low = path.lower()
+    if not low.endswith((".svg", ".stl", ".png", ".pdf", ".dot", ".mmd", ".scad", ".md", ".txt")):
+        return _result(["unsupported artifact type"], {})
     real = safe_io.confine(path)
     with open(real, "rb") as fh:
-        data = fh.read(pats["limits"]["max_input_bytes"] + 1)
+        data = fh.read(pats["limits"]["max_svg_bytes"] + 1)
     if not data:
         return _result(["file is empty"], {})
-    if len(data) > pats["limits"]["max_input_bytes"]:
+    if len(data) > pats["limits"]["max_svg_bytes"]:
         return _result(["file exceeds size limit"], {})
-    low = path.lower()
     if low.endswith(".svg"):
         return validate_svg(data.decode("utf-8", errors="replace"), pats)
     if low.endswith(".stl"):

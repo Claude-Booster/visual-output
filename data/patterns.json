@@ -47,7 +47,10 @@
     "<set[\\s>/]",
     "href\\s*=\\s*[\"']\\s*(https?:|//|data:|javascript:)",
     "\\bon[a-z]+\\s*=",
-    "url\\(\\s*[\"']?\\s*(https?:|data:)"
+    "url\\(\\s*[\"']?\\s*(https?:|data:)",
+    "(href|src)\\s*=\\s*[\"']\\s*(?!#)",
+    "@import",
+    "<\\s*(iframe|embed|object|audio|video)\\b"
   ],
   "routing": {
     "pie": ["pie", "donut", "share of", "proportion", "part-to-whole", "percent of total", "breakdown"],

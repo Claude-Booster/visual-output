@@ -40,15 +40,16 @@ Copy the `visual-output` folder to `~/.claude/skills/` (or a project `.claude/sk
 
 ## Usage
 
-From the skill folder, with relative paths:
+Run from your project folder (the data and output paths are relative to it and must stay inside it):
 
 ```
-python3 scripts/router.py --intent "bar chart of sales by region" --data sales.csv --out out/sales.svg
-python3 scripts/svg_chart.py bar sales.csv out/sales.svg "Sales by region"
-python3 scripts/svg_table.py sales.csv out/table.svg "Sales"
-python3 scripts/svg_flow.py steps.txt out/flow.svg "Form flow" --sources
-python3 scripts/stl_write.py "40x20x10 mm bracket with two 4 mm holes, 20 mm apart" out/bracket.stl
-python3 scripts/validate_artifact.py out/sales.svg
+S=~/.claude/skills/visual-output/scripts
+python3 $S/router.py --intent "bar chart of sales by region" --data sales.csv --out out/sales.svg
+python3 $S/svg_chart.py bar sales.csv out/sales.svg "Sales by region"
+python3 $S/svg_table.py sales.csv out/table.svg "Sales"
+python3 $S/svg_flow.py steps.txt out/flow.svg "Form flow" --sources
+python3 $S/stl_write.py "40x20x10 mm bracket with two 4 mm holes, 20 mm apart" out/bracket.stl
+python3 $S/validate_artifact.py out/sales.svg
 ```
 
 `iso_svg.py` and `png_write.py` are library helpers with no command line. `iso_svg.py` is used by `stl_write.py` and the router; `png_write.py` only encodes pixel rows you supply to PNG bytes and no other script uses it.
@@ -74,12 +75,12 @@ Regenerate them with `python -B tests/make_examples.py` from the skill folder. T
 ## Security model
 
 - Tool grant is Read and Write only. No wildcard, no shell entry.
-- Scripts never start other programs, never read environment variables, never use the network, and use static top-of-file imports from the standard library.
+- The scripts in `scripts/` never start other programs, never read environment variables, never use the network, and use static top-of-file imports from the standard library.
 - Input and output paths must be relative, must not contain `..`, and must resolve under the working folder (symlinks are followed before checking). Output suffixes are allow-listed.
 - Input is sniffed by magic bytes as well as extension; credential-style files are refused; size caps truncate with a warning.
 - Generated SVG is static: no script, animation, foreign-object, external link or embedded-data elements. The validator enforces this.
 - Hostile test inputs are built in memory at test time; none are committed.
-- Details: `references/security.md`. The semantic (LLM) scan stage has not been run by this build.
+- Details: `references/security.md`. Static and LLM-stage scan of the release tree: 0 findings, SAFE.
 
 ## Composition with other skills
 
@@ -89,8 +90,19 @@ This is the render stage for these specs in the series: [triaging-production-inc
 
 ![Scorecard](assets/scorecard.svg)
 
-91 unit and integration tests (`python -B tests/run_tests.py`): 89 pass, 2 skipped because symlink creation is not permitted on the build machine (those two path-escape checks did not run there). 7 eval cases in `tests/eval.json` are executed by the suite. Full-folder static scan: 0 findings, score 0, SAFE, analysis complete, no baseline. Details: `tests/TEST-REPORT.md`.
+107 unit and integration tests (`python -B tests/run_tests.py`, Python 3.14.10 on Windows): all pass, none skipped (where symlinks are not permitted the path-escape tests use a directory junction). `tests/eval.json` holds 7 router integration cases that the suite executes; there is no model-in-the-loop eval of Tier 0. Full-folder static and LLM-stage scan of the release tree: 0 findings, score 0, SAFE, analysis complete, no baseline. Details: `tests/TEST-REPORT.md`.
+
+## Before publishing
+
+From the skill folder:
+
+```
+python -B tests/run_tests.py
+python scan_skill.py . --out SCAN_OUT_FOLDER
+```
+
+The second line is the SkillSpector scan (static stage, then the LLM stage); run it from the SkillSpector checkout or give its full path, and keep the output folder outside the skill. Record the result with your publishing gate.
 
 ## Known gaps
 
-Not implemented: histogram, box plot, heatmap, scatter plot, map, sequence diagram, network graph, infographic, PDF, 3MF, chart PNG (PNG rasterising of charts (only a PNG byte encoder exists)), matplotlib and Pillow paths. Prose diagrams use simple clause rules; restructure prose into `A -> B` lines for reliable results. Rendered examples were checked by the structural validator, not by a human eye.
+Not implemented: histogram, box plot, heatmap, scatter plot, map, sequence diagram, network graph, infographic, PDF, 3MF, chart PNG (there is only a PNG byte encoder, no rasteriser), matplotlib and Pillow paths. Prose diagrams use simple clause rules; restructure prose into `A -> B` lines for reliable results. Rendered examples were checked by the structural validator, not by a human eye.

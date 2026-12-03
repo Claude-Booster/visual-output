@@ -54,6 +54,41 @@ def scratch():
 FORBIDDEN_CALLS = ("soc" + "ket.soc" + "ket", "soc" + "ket.create_connection", "sub" + "process.Po" + "pen", "o" + "s.sys" + "tem")
 
 
+# What the scripts may import. For the os module only these names may be pulled in, including via "from os import ...".
+ALLOWED_MODS = {"json", "math", "re", "os", "sys", "csv", "struct", "zlib", "argparse", "time", "xml", "ast",
+                "dataparse", "iso_svg", "png_write", "router", "safe_io", "stl_write", "svg_chart", "svg_flow",
+                "svg_table", "svgkit", "validate_artifact"}
+OS_ALLOWED_NAMES = {"path", "getcwd", "sep", "makedirs", "realpath", "remove"}
+
+
+def import_problems(src):
+    """Describe every import in the source text that is not allowed: unknown module, relative import,
+    or a name taken from os that is not on the allowlist (so a from-import cannot smuggle in a banned name)."""
+    problems = []
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                parts = a.name.split(".")
+                if parts[0] not in ALLOWED_MODS:
+                    problems.append("module " + a.name)
+                elif parts[0] == "os" and len(parts) > 1 and parts[1] not in OS_ALLOWED_NAMES:
+                    problems.append("module " + a.name)
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            parts = mod.split(".")
+            if node.level:
+                problems.append("relative import of " + (mod or "."))
+            elif parts[0] not in ALLOWED_MODS:
+                problems.append("module " + mod)
+            elif parts[0] == "os":
+                if len(parts) > 1:
+                    if parts[1] not in OS_ALLOWED_NAMES:
+                        problems.append("module " + mod)
+                else:
+                    problems.extend("name os." + a.name for a in node.names if a.name not in OS_ALLOWED_NAMES)
+    return problems
+
+
 def make_dir_link(link, target):
     """Directory symlink, or a Windows junction when symlinks are not permitted. Returns False if neither works."""
     target = os.path.abspath(target)
@@ -197,9 +232,6 @@ class TestSkillFolder(unittest.TestCase):
             self.assertNotIn("__pycache__", dirs, base)
 
     def test_scripts_static_and_safe(self):
-        allowed_mods = {"json", "math", "re", "os", "sys", "csv", "struct", "zlib", "argparse", "time", "xml", "ast",
-                        "dataparse", "iso_svg", "png_write", "router", "safe_io", "stl_write", "svg_chart", "svg_flow",
-                        "svg_table", "svgkit", "validate_artifact"}
         banned_calls = {"ev" + "al", "ex" + "ec", "comp" + "ile", "__imp" + "ort__", "getattr", "setattr", "globals", "locals"}
         scripts = [f for f in os.listdir(SCRIPTS) if f.endswith(".py")]
         self.assertGreaterEqual(len(scripts), 8)
@@ -207,18 +239,37 @@ class TestSkillFolder(unittest.TestCase):
             with open(os.path.join(SCRIPTS, f), encoding="utf-8") as fh:
                 src = fh.read()
             tree = ast.parse(src)
+            self.assertEqual(import_problems(src), [], f)
             for node in ast.walk(tree):
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
-                    mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
-                    for m in mods:
-                        self.assertIn(m.split(".")[0], allowed_mods, f)
                     self.assertIn(node, tree.body, "import not at top level in " + f)
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                     self.assertNotIn(node.func.id, banned_calls, f)
                 if isinstance(node, ast.Attribute):
                     if isinstance(node.value, ast.Name) and node.value.id == "os":
-                        self.assertIn(node.attr, {"path", "getcwd", "sep", "makedirs", "realpath", "remove"}, f)
+                        self.assertIn(node.attr, OS_ALLOWED_NAMES, f)
             self.assertNotIn("<anim" + "ate", src, f)
+
+    def test_import_checker_flags_forbidden_from_import_names(self):
+        o, sp, sk = "o" + "s", "sub" + "process", "soc" + "ket"
+        flagged = [
+            "from " + o + " import sys" + "tem",
+            "from " + sp + " import run",
+            "from " + o + " import po" + "pen, path",
+            "from " + o + " import sys" + "tem as s",
+            "from " + sk + " import " + sk,
+            "from ." + o + " import path",
+            "import " + sp,
+            "import " + o + ".sys" + "tem as s",
+        ]
+        for src in flagged:
+            self.assertTrue(import_problems(src), src)
+
+    def test_import_checker_allows_safe_imports(self):
+        o = "o" + "s"
+        for src in ("from " + o + " import path", "from " + o + " import path as p", "from " + o + ".path import join",
+                    "from json import loads", "import " + o + ".path as p", "import json"):
+            self.assertEqual(import_problems(src), [], src)
 
 
 class TestEvalJson(unittest.TestCase):

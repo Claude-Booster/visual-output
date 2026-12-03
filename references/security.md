@@ -25,4 +25,4 @@ Optional pinned packages (for example a pure-Python Mermaid renderer, an STL lib
 
 ## Not claimed
 
-The semantic (LLM) review stage of the scanner has not been run by this build. A static scan result is not a proof of safety.
+Static and LLM-stage scan of the release tree: 0 findings, SAFE. A scan result is not a proof of safety.

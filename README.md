@@ -90,7 +90,7 @@ This is the render stage for these specs in the series: [triaging-production-inc
 
 ![Scorecard](assets/scorecard.svg)
 
-107 unit and integration tests (`python -B tests/run_tests.py`, Python 3.14.10 on Windows): all pass, none skipped (where symlinks are not permitted the path-escape tests use a directory junction). `tests/eval.json` holds 7 router integration cases that the suite executes; there is no model-in-the-loop eval of Tier 0. Full-folder static and LLM-stage scan of the release tree: 0 findings, score 0, SAFE, analysis complete, no baseline. Details: `tests/TEST-REPORT.md`.
+109 unit and integration tests (`python -B tests/run_tests.py`, Python 3.14.10 on Windows): all pass, none skipped (where symlinks are not permitted the path-escape tests use a directory junction). `tests/eval.json` holds 7 router integration cases that the suite executes; there is no model-in-the-loop eval of Tier 0. Full-folder static and LLM-stage scan of the release tree: 0 findings, score 0, SAFE, analysis complete, no baseline. Details: `tests/TEST-REPORT.md`.
 
 ## Before publishing
 

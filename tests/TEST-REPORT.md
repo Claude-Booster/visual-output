@@ -2,7 +2,7 @@
 
 Command: `python -B tests/run_tests.py` (standard library unittest, Windows, Python 3.14.10).
 
-Result of the final run: 107 tests, 107 passed, 0 skipped, 0 failed.
+Result of the final run: 109 tests, 109 passed, 0 skipped, 0 failed.
 
 Symlink escapes: `test_symlink_escape` and `test_output_dir_symlink_escape` try a real symlink first and fall back to a Windows junction (`_winapi.CreateJunction`) when symlinks are not permitted, so `confine()` is exercised on this machine. They skip only if neither link type can be created.
 
